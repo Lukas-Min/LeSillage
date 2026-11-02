@@ -3,6 +3,8 @@
 All notable changes to Le Sillage are documented here. Newest entries on top.
 
 ## [Unreleased]
+### Changed
+- Commit hashes in the code-review checkpoint, review log, changelog and landing checkpoint doc point at the rewritten history (commit messages no longer carry co-author trailers), and the `landing-before-redesign` tag moved to the same commit under its new hash (`code-review/CHECKPOINT.md`, `code-review/LOG.md`, `docs/checkpoints/2026-09-29-landing-before-redesign/README.md`)
 ### Fixed
 - Product page shows a gold star and one-decimal rating on the concentration line when a product has one, and Bright Crystal, Terre d'Hermès, Le Male Elixir and Eclat d'Arpège now have their Fragrantica ratings (`src/app/(store)/shop/[skuId]/page.tsx`)
 ### Changed
@@ -64,7 +66,7 @@ All notable changes to Le Sillage are documented here. Newest entries on top.
 - The payment reminder is not sent once the one-hour window is over, its email no longer claims a stock hold, and the pay-by and reminder times come from one place (`paymentDeadline`, `paymentReminderTime` in `src/domain/auto-reject.ts`, `payment-reminder.ts`, `src/lib/payment-reminders.ts`, `src/lib/email-templates.ts`)
 - Unarchive does nothing for a product that isn't archived (`src/actions/admin-catalog-actions.ts`); the admin products page groups SKUs by product once (`src/app/admin/products/page.tsx`); the per-fragrance promo cost on an admin order says "est." (it follows the code's current terms) and the allocation has tests (`src/app/admin/orders/[orderId]/page.tsx`, `src/domain/__tests__/order-summary.test.ts`)
 ### Added
-- Code review of `4f39dd5...6c4c5fc` logged in `code-review/LOG.md` (14 findings, none fixed in this pass) and the checkpoint advanced
+- Code review of `c8ac2ac...5877a05` logged in `code-review/LOG.md` (14 findings, none fixed in this pass) and the checkpoint advanced
 ### Changed
 - Admin order items show what each fragrance cost after the promo code, not only the code as one order total (`allocatePromoToLines` in `src/domain/order-summary.ts`, `src/app/admin/orders/[orderId]/page.tsx`)
 - On-hand stock is held when the order is placed, for 1 hour. No receipt in that hour cancels the order and releases the hold. A live countdown on the payment page and the order page asks the server to cancel at zero. One reminder email goes out when 30 minutes are left, and the open payment page retries that send every 15 minutes if it did not go out. The auto-reject worker schedule is every 15 minutes (`PAYMENT_WINDOW_MS` in `src/domain/auto-reject.ts`, `src/lib/orders.ts`, `src/components/store/payment-window-timer.tsx`, `workers/auto-reject-cron/wrangler.jsonc`)
@@ -122,7 +124,7 @@ All notable changes to Le Sillage are documented here. Newest entries on top.
 - Authenticity guarantee: a full refund if anything sold is proven fake, final-sale items (decants, partials, testers) included, stated in the shared returns policy (`policyCopy.returns`, shown on the product page, cart, cart drawer, and Policies page), the FAQ's "Are your fragrances authentic?", and the About page's "Authorised distributors only" pillar (`src/lib/policy-copy.ts`, `faq-copy.ts`, `about-copy.ts`)
 - FAQ "Can I get news and promotions by email?" (homepage and Contact sign-up, email confirmation first, an Unsubscribe link in every promotional email, order emails unaffected); the scent-family answer points to the homepage and Filter → Shelf, and the shipping answer to Filter → Stock (`src/lib/faq-copy.ts`)
 - Store skill (`.claude/` and `.cursor/` copies) gains a Storefront section covering /shop (All default, Shop menu instead of tabs, filters, sort tie-break, 20/21 page size, grid and card sizing, search), the homepage sections and rails, the `text-gold-ink` rule, accessibility pieces, and where the authenticity promise lives
-- Code review of `e0e5970...4f39dd5` logged in `code-review/LOG.md` (9 findings, none fixed in this pass) and the checkpoint advanced
+- Code review of `618bf77...c8ac2ac` logged in `code-review/LOG.md` (9 findings, none fixed in this pass) and the checkpoint advanced
 ### Changed
 - Homepage rails on phones: middle cards snap to the centre, showing about a quarter of the previous and next card on each side (1/4 · 1 · 1/4); the first card still snaps to the left edge (one full card plus half the next) and the last to the right edge. From 576px every card snaps to the left edge as before (`RAIL_ITEM_CLASS` in `src/components/store/home-sections.tsx`)
 ### Changed

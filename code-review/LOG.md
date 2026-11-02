@@ -22,7 +22,7 @@ Entry template:
 
 ## 2026-10-06 — Full review since the last checkpoint
 
-- **Commit range reviewed:** `4f39dd5...6c4c5fc` (23 commits, 137 files, +5997/-3242) — per-type promo amounts, the account/admin layout rollout and Summary-to-side-column rework, New product's searchable picker and Load details, the Archived tab, sold-out partials, the one-hour stock hold with countdown and 30-minute reminder, the 15-minute Worker schedule, the link-preview banner, and per-line promo cost on admin orders
+- **Commit range reviewed:** `c8ac2ac...5877a05` (23 commits, 137 files, +5997/-3242) — per-type promo amounts, the account/admin layout rollout and Summary-to-side-column rework, New product's searchable picker and Load details, the Archived tab, sold-out partials, the one-hour stock hold with countdown and 30-minute reminder, the 15-minute Worker schedule, the link-preview banner, and per-line promo cost on admin orders
 - **Effort:** xhigh — 10 inline finder angles plus a sweep, deduped, no separate verify pass
 - **Scope / areas covered:** `src/lib/orders.ts`, `src/lib/auto-reject-orders.ts`, `src/lib/payment-reminders.ts`, `src/domain/{promo-code,checkout-totals,order-summary,auto-reject,payment-reminder,product-archive,marketing}.ts`, `src/actions/{admin-promo-code,admin-catalog,order}-actions.ts`, the payment and order pages and `PaymentWindowTimer`, `SearchSelect` / `CopyFromPicker`, the admin products pages, the Worker config; CLAUDE.md rules checked (no trailers, CHANGELOG entries, loading screens, empty states, form actions, email types) — no violations found
 - **Findings:**
@@ -41,11 +41,11 @@ Entry template:
   13. [low] A REJECTED order is offered a receipt uploader that `submitReceipt` refuses (predates this range) — `src/app/(store)/checkout/payment/page.tsx:60` — status: confirmed, not fixed this pass
   14. [low] The Archived computation scans every SKU per product — `src/app/admin/products/page.tsx:81` — status: confirmed, not fixed this pass
   - **Follow-up, same day:** findings 1, 2, 3, 5, 6, 7, 8 (estimate label and tests; a snapshot of the code's terms needs a column), 9, 10, 11 (archived check only), 12, and 14 fixed; 4 skipped (the cancelled orders are gone, nothing left to protect); 13 skipped (the rejection email promises a re-upload, so dropping the uploader or adding a resubmit path is a product decision)
-- **Checkpoint advanced to:** `6c4c5fc137bdc2d9848e296d212567208b43d706` (HEAD at review time)
+- **Checkpoint advanced to:** `5877a0593f62569bc09af27e3d76f38340bda64f` (HEAD at review time)
 
 ## 2026-10-01 — One-hour stock hold (targeted, uncommitted)
 
-- **Commit range reviewed:** uncommitted one-hour hold on top of `e1322a6`, not `4f39dd5...HEAD`
+- **Commit range reviewed:** uncommitted one-hour hold on top of `52c5c94`, not `c8ac2ac...HEAD`
 - **Effort:** high
 - **Scope / areas covered:** order create and receipt reserve in `src/lib/orders.ts`, the 1-hour cancel, the 30-minute reminder, the payment and order countdown, and the customer copy
 - **Findings:**
@@ -54,11 +54,11 @@ Entry template:
   - [medium] A payment link for an order that is no longer awaiting or rejected shows “No payment QR is configured yet” because the QR list is left empty — `src/app/(store)/checkout/payment/page.tsx:61` — status: confirmed
   - [medium] The countdown calls the reminder action again every second while the send is not due yet or the email failed, for the rest of the half hour — `src/components/store/payment-window-timer.tsx:36` — status: fixed (retries every 15 minutes)
   - [medium] The worker schedule of every 15 minutes also runs marketing email, 15 messages a run, about four times the previous daily volume — `workers/auto-reject-cron/wrangler.jsonc` — status: confirmed
-- **Checkpoint advanced to:** not advanced — targeted review; the next full review still starts at `4f39dd5`
+- **Checkpoint advanced to:** not advanced — targeted review; the next full review still starts at `c8ac2ac`
 
 ## 2026-09-30 — New product page (targeted, owner-requested)
 
-- **Commit range reviewed:** `src/app/admin/products/new/` and the copy path in `src/actions/admin-catalog-actions.ts` at `18adc37`, not the checkpoint range
+- **Commit range reviewed:** `src/app/admin/products/new/` and the copy path in `src/actions/admin-catalog-actions.ts` at `4c8bb3b`, not the checkpoint range
 - **Effort:** medium
 - **Scope / areas covered:** the New product form, "Choose a fragrance" / Load details, and product creation
 - **Findings:**
@@ -66,11 +66,11 @@ Entry template:
   - [medium] Load details was a full-page GET, wiping everything already typed (type, cost, pricing) — status: fixed (fills fields in place via `loadProductCopyDetails`)
   - [medium] Load details copied only seven text fields; the note pyramid, accords, perfumers, ratings, Fragrantica link and photos never reached the new product, so a copied Partial/Full bottle showed empty notes and no photo — status: fixed (copied on create from `copyFrom`)
   - [low] Imported gender ("for women") didn't match the form's men/women/unisex options and loaded as "not set" — status: fixed (`formGender`)
-- **Checkpoint advanced to:** not advanced — targeted review; the next full review still starts at `4f39dd5`
+- **Checkpoint advanced to:** not advanced — targeted review; the next full review still starts at `c8ac2ac`
 
 ## 2026-09-30 — Account/admin page layout rollout (targeted, pre-commit)
 
-- **Commit range reviewed:** the uncommitted relayout of every `src/app/account/**` and `src/app/admin/**` page on top of `8ec2606`, not the checkpoint range
+- **Commit range reviewed:** the uncommitted relayout of every `src/app/account/**` and `src/app/admin/**` page on top of `5139dce`, not the checkpoint range
 - **Effort:** medium
 - **Scope / areas covered:** `src/components/ui/page-layout.tsx` and the 60 pages, loading screens and admin skeletons moved onto it, compared against the committed versions for dropped forms/actions/links
 - **Findings:**
@@ -79,21 +79,21 @@ Entry template:
   - [low] Copy drift ("Edit CODE" → "CODE", "Admin dashboard" → "Dashboard"), "Ready to use" counting not-yet-open codes, header skeletons missing the badge slot — status: fixed
   - [low] "Total spent" means COMPLETED orders on the admin customer page but CONFIRMED-and-later on the customer's orders page — status: skipped (admin figure predates this change; flagged to the owner)
   - [info] Pre-existing nested `<form>`s in `src/app/account/addresses/page.tsx` — status: skipped, not from this change
-- **Checkpoint advanced to:** not advanced — targeted review of one change; the next full review still starts at `4f39dd5`
+- **Checkpoint advanced to:** not advanced — targeted review of one change; the next full review still starts at `c8ac2ac`
 
 ## 2026-09-30 — Per-product-type promo code amounts (targeted, pre-commit)
 
-- **Commit range reviewed:** the uncommitted change on top of `72087c7`, not the checkpoint range — a targeted domain review of one feature before it shipped
+- **Commit range reviewed:** the uncommitted change on top of `bcd4510`, not the checkpoint range — a targeted domain review of one feature before it shipped
 - **Effort:** medium
 - **Scope / areas covered:** `promo_code.typeAmounts` — `src/domain/promo-code.ts`, `checkout-totals.ts`, `src/lib/orders.ts`, `src/actions/promo-code-actions.ts`, `src/actions/admin-promo-code-actions.ts`, the promo form, offer text and promo email
 - **Findings:**
   - [medium-low] A pre-deploy admin tab that switched Percentage <-> Fixed kept the stored per-type amounts in the old unit (a ₱300 amount read as 30000%), and percentages had no cap at the base — `src/actions/admin-promo-code-actions.ts` (stale-tab path), `src/domain/promo-code.ts` (`calculatePromoCodeDiscount`) — status: fixed (stale save rejected; percentage capped at the lines it applies to)
   - [low] "on partials, decants and full bottles" wording when every type is discounted — `src/domain/promo-code.ts` (`orderCodeBases`, `discountedTypesLabel`) — status: fixed
-- **Checkpoint advanced to:** not advanced — this pass covered one uncommitted feature, not `4f39dd5...HEAD`, so the next full review still starts at `4f39dd5`
+- **Checkpoint advanced to:** not advanced — this pass covered one uncommitted feature, not `c8ac2ac...HEAD`, so the next full review still starts at `c8ac2ac`
 
 ## 2026-09-30 — Newsletter/marketing queue, per-customer promo codes, and the storefront redesign
 
-- **Commit range reviewed:** `e0e5970...4f39dd5` (54 commits, 154 files under src/scripts, +6018/-1510) — the other contributors' work since the last checkpoint (one-click unsubscribe, double opt-in newsletter, hourly marketing email queue, promo codes limited to a list of customers, admin settings/forms, order summary lines) plus this session's storefront work (multi-word search, landing-page redesign and accessibility fixes, product card and grid changes, All tab and stock filter, header Shop mega menu, 21-per-page three-column grid, sort tie-break by name, rail arrows).
+- **Commit range reviewed:** `618bf77...c8ac2ac` (54 commits, 154 files under src/scripts, +6018/-1510) — the other contributors' work since the last checkpoint (one-click unsubscribe, double opt-in newsletter, hourly marketing email queue, promo codes limited to a list of customers, admin settings/forms, order summary lines) plus this session's storefront work (multi-word search, landing-page redesign and accessibility fixes, product card and grid changes, All tab and stock filter, header Shop mega menu, 21-per-page three-column grid, sort tie-break by name, rail arrows).
 - **Effort:** high — 8 inline finder angles (line-by-line, removed-behavior, cross-file, reuse, simplification, efficiency, altitude, CLAUDE.md conventions), deduped, no separate verify pass.
 - **Scope / areas covered:** `src/domain/email-token.ts`, `src/lib/email-links.ts`, `/api/unsubscribe`, `/unsubscribe`, `/newsletter/confirm`, `src/actions/newsletter-actions.ts`, `src/lib/marketing-recipients.ts`, `src/lib/marketing-queue.ts`, `src/domain/marketing.ts`, `/api/cron/marketing-emails`, `src/lib/cron-auth.ts`, `src/actions/admin-promo-code-actions.ts` (broadcast and chosen-customer emails), `src/domain/promo-code.ts` + `src/lib/orders.ts` + `promo-code-actions.ts` (allowed-customer checks, removed order-placed email), `src/lib/catalog.ts` (search, availability filter, sort), `src/lib/home-rails.ts`, `src/app/(store)/shop/page.tsx` + `shop-grid-sync.tsx`, `shop-menu.tsx`, `store-header.tsx`, `rail-carousel.tsx`, `catalog-pagination.tsx`, email-type and form-action rules.
 - **Findings:** 9 reported, most severe first:
@@ -106,11 +106,11 @@ Entry template:
   7. `src/lib/marketing-queue.ts:85` — every queue run loads every user, account link, and subscriber to check at most 15 recipients — status: fixed the same day: `loadMarketingRecipients(onlyEmails)` loads just the batch's recipients (checked equal to the full load on the live data)
   8. `src/lib/home-rails.ts:50` — the deals/decants rails re-implement the catalog's discount and rating comparators — status: fixed the same day: `compareByDiscount`/`compareByRating` exported from `src/lib/catalog.ts` and used by both
   9. `src/components/store/catalog-pagination.tsx:56` — pagination renders two full copies of the page-number row (phone and sm+) — status: skipped: a single render needs phone-only ellipses near the range edges, more complexity than the duplicated markup costs
-- **Checkpoint advanced to:** `4f39dd58d46041287139523d018359c614d06a48` (HEAD at review time).
+- **Checkpoint advanced to:** `c8ac2ac4055b642e4dc721a0f5a47eb9621a5d1c` (HEAD at review time).
 
 ## 2026-09-29 — Reviewer passes on allowed-customer promo codes and sale emails; pill sizing measured (not a checkpoint review)
 
-- **Commit range reviewed:** none as a checkpoint review — the uncommitted work behind `a6cf8bc` only, so the checkpoint does not move.
+- **Commit range reviewed:** none as a checkpoint review — the uncommitted work behind `bd11072` only, so the checkpoint does not move.
 - **Effort:** medium
 - **Scope / areas covered:** domain-reviewer and storefront-reviewer passes on the promo-code allowed-customers list (`promo_code_allowed_user`, `withAllowedUsers`, `CustomerMultiSelect`) and the site-wide discount subscriber email. Plus the carried backlog item "pill sizing past 576px", measured on the live shop.
 - **Findings:**
@@ -122,13 +122,13 @@ Entry template:
   - [low] Deleted accounts' old newsletter rows would get the first sale email — status: no-issue (`newsletter_subscriber` was created 2026-09-29, and erasure now deletes the row)
   - UI: dropdown clipped by `Card` overflow, 24px chip ×, unlabeled combobox / misplaced ARIA roles, non-option rows in the listbox, highlight scrolling out of view, focus lost on Escape / chip removal / tab-away, loading-screen and helper-copy drift, stale "Saved." status — status: fixed
   - Backlog: pill sizing past 576px — no-issue. Measured on le-sillage.vercel.app/shop at 375/575/576/768/1024/1280/1536: the grid adds columns, so the photo stays 222–277px wide from 576 up; the rating pill is 18–23% and the widest category pill 47–59% of the photo width, with no overlap, overflow, or horizontal scroll at any width.
-- **Checkpoint advanced to:** unchanged (`5c0e045`)
+- **Checkpoint advanced to:** unchanged (`17187b7`)
 
 ---
 
 ## 2026-09-29 — Promo stacking, site-wide dates, and account promo codes
 
-- **Commit range reviewed:** `5c0e045acec28228c1be4f287d0005e90c23d327...e0e5970f9aebfd1cdb5ef3c93dd1b9e344e30b93`
+- **Commit range reviewed:** `17187b72140b61d4af4e19c7c68907be6de88ebd...618bf772b06eab5b83240f6aeb733fa1e60cb206`
 - **Effort:** medium
 - **Scope / areas covered:** `src/domain/promo-code.ts`, `src/domain/promo.ts`, `src/domain/discount.ts`, `src/lib/orders.ts`, `src/actions/promo-code-actions.ts`, checkout form, account promo-code list, admin promo pages. One ORDER code plus one DELIVERY code, lock order, and releasing every redemption match the intended rules.
 - **Findings:**
@@ -139,7 +139,7 @@ Entry template:
   - [low] The copy control's name is only `Copy {code}`. "Copied" is not announced — `src/app/account/promo-codes/promo-code-list.tsx:78` — status: confirmed
   - [low] A code that has not started is still grouped under Valid. The note says "Not open yet"; checkout rejects it until the start — `src/app/account/promo-codes/page.tsx:51` — status: confirmed
   - [low] Archive "Email code" is under the 44px touch target — `src/app/account/archive/archive-form.tsx:89` — status: skipped. That file is not in this commit range
-- **Checkpoint advanced to:** `e0e5970f9aebfd1cdb5ef3c93dd1b9e344e30b93`
+- **Checkpoint advanced to:** `618bf772b06eab5b83240f6aeb733fa1e60cb206`
 
 ---
 
@@ -152,13 +152,13 @@ Entry template:
   - #1 pickup-address leak, #2 approve/deny race, #3 pending-request bypass, #4 PICKUP "Promo applied", #5 formatDate timezone, #9 promo dialog double toast — status: fixed by earlier commits (re-verified; #9's dialog no longer exists)
   - #6 `/admin/orders?userId=` label, #7 cancellation-request failure log, #8 unawaited audit writes, #10 order-detail loading.tsx, #11 wishlist audit catch, #12 order-created text pickup block, #13 hand-built OrderEmailInput, #14 save-badge class (also a dark-mode contrast bug), #15 duplicated tab strip — status: fixed
   - Backlog: Instagram icon viewBox — fixed; decant-script fulfillment helper — no-issue (scripts deleted); pill sizing past 576px — skipped, still plausible, not re-measured
-- **Checkpoint advanced to:** unchanged (`5c0e045`)
+- **Checkpoint advanced to:** unchanged (`17187b7`)
 
 ---
 
 ## 2026-09-28 — Dead code, duplicates, and static scripts
 
-- **Commit range reviewed:** working tree on `1fea95d` (account, orders, auth, brand icons) plus `scripts/`. Not a line-by-line re-read of every domain file already covered at `748a30e`.
+- **Commit range reviewed:** working tree on `50c6b68` (account, orders, auth, brand icons) plus `scripts/`. Not a line-by-line re-read of every domain file already covered at `0efbcf4`.
 - **Effort:** medium
 - **Scope / areas covered:** `scripts/`, unused `react-icons`, the customer order and contact pages, and the uncommitted account/auth UI that shipped in the same commit
 - **Findings:**
@@ -168,25 +168,25 @@ Entry template:
   - [low] Waived delivery on the order page used a raw `12000` — `src/app/account/orders/[orderId]/page.tsx` — status: fixed. Uses `DEFAULT_DELIVERY_FEE_CENTAVOS`
   - [info] `scripts/import-catalog.ts` still writes the live database with no dry-run — status: confirmed. Left as-is; the old importers did the same
   - [info] Cron scripts stay thin wrappers. Their dynamic imports exist so env loads before `getEnv()` — status: no-issue
-- **Checkpoint advanced to:** `5c0e045acec28228c1be4f287d0005e90c23d327`
+- **Checkpoint advanced to:** `17187b72140b61d4af4e19c7c68907be6de88ebd`
 
 ---
 
 ## 2026-09-28 — Review of the script cleanup commit
 
-- **Commit range reviewed:** `d2621e7...53a62e0`
+- **Commit range reviewed:** `ad2bbdb...940a183`
 - **Effort:** medium
-- **Scope / areas covered:** `scripts/import-catalog.ts`, the three pricelist importers, `scripts/data/*.json`, deleted one-time scripts, `package.json`. The pickup-address change in `d2621e7` was re-read with it.
+- **Scope / areas covered:** `scripts/import-catalog.ts`, the three pricelist importers, `scripts/data/*.json`, deleted one-time scripts, `package.json`. The pickup-address change in `ad2bbdb` was re-read with it.
 - **Findings:**
   1. `scripts/import-catalog.ts` — running it writes the live database immediately. There is no `--apply` dry-run, unlike `flag-tester-pool.ts` — status: confirmed. Left as-is because the old importers behaved the same way
   2. `src/domain/pickup.ts` — cancelled and rejected orders hide the address even when a receipt was submitted earlier — status: confirmed, intentional
   3. Cancellation race, pending-cancellation bypass, pickup "Promo applied" emails, and Manila timezone on dates — status: confirmed, still open, not in this commit
-- **Checkpoint advanced to:** not advanced. Still `748a30e14c39b6b642bcfd6f93fd86027741b9c6`. The commits between that checkpoint and `d2621e7` were not re-read line by line.
+- **Checkpoint advanced to:** not advanced. Still `0efbcf4689fab91138bffdd4c45379ce1261f7dc`. The commits between that checkpoint and `ad2bbdb` were not re-read line by line.
 
 ---
 
 
-- **Commit range reviewed:** full re-audit requested. This pass did not re-read every file. It checked the 15 findings still open from `748a30e` (2026-09-24), the SEO and catalog-cache commits through `2790727`, and `scripts/`.
+- **Commit range reviewed:** full re-audit requested. This pass did not re-read every file. It checked the 15 findings still open from `0efbcf4` (2026-09-24), the SEO and catalog-cache commits through `3abbbb5`, and `scripts/`.
 - **Effort:** medium
 - **Scope / areas covered:** `src/domain/pickup.ts`, catalog cache in `src/lib/catalog.ts`, live production deploy status, and the one-off product scripts under `scripts/`.
 - **Findings:**
@@ -197,13 +197,13 @@ Entry template:
   5. `src/lib/utils.ts` — `formatDate` / `formatDateTime` are not pinned to Asia/Manila — status: confirmed, still open
   6. `scripts/add-*.ts` — one hardcoded script per fragrance — status: fixed. Those files are deleted. New listings use `scripts/upsert-listing.ts`. `import-decant-pricelist.ts` and `import-full-bottle-pricelist.ts` stay, because they store exact per-size prices rather than a markup formula
   7. Findings 6–15 from the 2026-09-24 log were not re-verified in this pass — status: skipped
-- **Checkpoint advanced to:** not advanced. Left at `748a30e14c39b6b642bcfd6f93fd86027741b9c6` so the next review still starts there. A line-by-line pass of the whole tree was not done.
+- **Checkpoint advanced to:** not advanced. Left at `0efbcf4689fab91138bffdd4c45379ce1261f7dc` so the next review still starts there. A line-by-line pass of the whole tree was not done.
 
 ---
 
 ## 2026-09-17 — Full codebase baseline audit
 
-- **Commit range reviewed:** full codebase baseline — no prior checkpoint existed. Session diff `bc6e6c3...8f29827` (this session's 5 commits: HTML order emails, marquee fix, tester-bonus feature, instant-save toggle, tester-pool script) was also scanned as one of the angles.
+- **Commit range reviewed:** full codebase baseline — no prior checkpoint existed. Session diff `c268000...a853cc5` (this session's 5 commits: HTML order emails, marquee fix, tester-bonus feature, instant-save toggle, tester-pool script) was also scanned as one of the angles.
 - **Effort:** high, expanded to whole-repo scope at the user's request ("not just this session, check for everything")
 - **Scope / areas covered:** 9 parallel finder angles — session diff line-by-line; order lifecycle & stock reservation (`src/lib/orders.ts`, `src/domain/order-state.ts`, `src/domain/promo.ts`); checkout/cart/pricing (`src/domain/cart.ts`, `src/domain/discount.ts`, `src/lib/cart.ts`); promo codes (`src/domain/promo-code.ts`, `src/actions/*promo-code-actions.ts`); the email system (`src/lib/email*.ts`, `src/lib/order-email-lines.ts`, `src/lib/payment-reminders.ts`, `src/lib/delivery-followups.ts`); admin/auth/catalog authorization (`src/actions/admin-actions.ts`, `admin-catalog-actions.ts`, `src/auth.ts`, admin tester UI); storefront/account UI (`promo-marquee.tsx`, checkout, account, order-confirm); loading-state & mobile-first CLAUDE.md conventions; reuse/simplification/efficiency/altitude/test-coverage. ~14 candidates from these angles were then independently verified by 6 follow-up verifier agents before reporting.
 - **Findings:** 10 reported (all CONFIRMED), ranked most severe first — full detail in the review tool's findings, summarized here:
@@ -212,14 +212,14 @@ Entry template:
   3. `src/lib/catalog.ts:234` — `bestDiscount` called with quantity=1 for display vs the real cart quantity at checkout — the winning discount type can flip between the two — status: fixed (pre-existing)
   4. `src/lib/orders.ts:1054` — `transitionOrderStatus` has no transaction/row lock; a concurrent customer-cancel and admin-confirm can race and leave status inconsistent with which side effects ran — status: fixed (pre-existing)
   5. `src/lib/orders.ts:947` — `releaseStockForOrder` TOCTOU allows double-release of stock if called concurrently (enabled by #4) — status: fixed (pre-existing)
-  6. `src/lib/orders.ts:725` — in-house tester reservation (`reserveTesterUnit`) never re-checks `isTester`, unlike the RETAIL path — a concurrent admin detoggle can still consume ml from a SKU just removed from the tester pool — status: fixed (**introduced this session**, e94a2b8)
+  6. `src/lib/orders.ts:725` — in-house tester reservation (`reserveTesterUnit`) never re-checks `isTester`, unlike the RETAIL path — a concurrent admin detoggle can still consume ml from a SKU just removed from the tester pool — status: fixed (**introduced this session**, e823a90)
   7. `src/app/account/orders/[orderId]/page.tsx:123` — passes a line-level discount into a component expecting a per-unit value, showing a wrong "saved %"/amount for multi-quantity discounted lines on past orders — status: fixed (pre-existing)
-  8. `src/lib/email-html.ts:101` — order-email line totals recomputed via `unitPriceCentavos * quantity` instead of the authoritative `lineTotalCentavos`, can drift a centavo from the real order total — status: fixed (**introduced this session**, afdda64)
+  8. `src/lib/email-html.ts:101` — order-email line totals recomputed via `unitPriceCentavos * quantity` instead of the authoritative `lineTotalCentavos`, can drift a centavo from the real order total — status: fixed (**introduced this session**, 908c351)
   9. `src/lib/orders.ts:275` — promo min-spend eligibility and stored order totals use SKU pricing read before the transaction lock, never re-verified as live — status: fixed (pre-existing)
   10. `src/actions/admin-promo-code-actions.ts:82` — promo start/end dates parsed as UTC midnight (8:00 AM PHT) instead of Philippine midnight — status: fixed (pre-existing)
 
   Investigated and explicitly ruled out (not real bugs): a claim that `releaseTesterWithinTx` re-derives release amounts from a SKU's *current* `sizeMl` — refuted, it uses the immutable historical `delta` stored on each `stock_movement` row; a claim that the in-house tester reservation's missing `.for("update")` allows two orders to double-spend the same ml — refuted, the conditional `UPDATE ... WHERE remainingMl >= ml` is already atomic against that specific race (only the `isTester`-recheck gap, finding #6, is real).
-- **Checkpoint advanced to:** `8f29827dec106dbdec22151da00fd9a2d0eee69e` (the commit reviewed above — see the follow-up entry below for the fix commit itself, which is new code the checkpoint doesn't yet cover)
+- **Checkpoint advanced to:** `a853cc5873346bbc7039d2d2107331de067dd559` (the commit reviewed above — see the follow-up entry below for the fix commit itself, which is new code the checkpoint doesn't yet cover)
 
 ---
 
@@ -229,13 +229,13 @@ Entry template:
 - **Effort:** N/A (fix application, not a review)
 - **Scope / areas covered:** the same 10 files/lines named above.
 - **Findings:** all 10 fixed — see each item's updated status above for what changed. Notably, closing #2/#3 (the FIXED-discount PDP-vs-checkout divergence and the quantity-dependent winning-discount flip) required threading a `discounts: VariantDiscount[]` list from `buildVariantOptions` through `SizePickerOption`/`VariantSubOption`, `BuyBox`/`DecantBuyBox`, and a new `pickHighestSaving` export in `src/domain/discount.ts`, so `<Price>` can re-pick the winner and the true line total from the live quantity instead of a server-computed quantity-1 snapshot. Verified: `tsc --noEmit` clean, `eslint` clean (no new issues; the 3 pre-existing `react-hooks/set-state-in-effect` errors are untouched), `vitest run` 120/121 passing (the 1 failure is the pre-existing, unrelated `pricing-parity` seed-data check), plus targeted throwaway numeric checks for the discount-flip math and the promo-date PHT boundary/round-trip.
-- **Checkpoint advanced to:** unchanged — still `8f29827dec106dbdec22151da00fd9a2d0eee69e`, since the fix commit itself hasn't been reviewed yet.
+- **Checkpoint advanced to:** unchanged — still `a853cc5873346bbc7039d2d2107331de067dd559`, since the fix commit itself hasn't been reviewed yet.
 
 ---
 
 ## 2026-09-18 — Diff-since-checkpoint review: full-bottle pre-order feature, width/pickup/Instagram, badge/icon UI
 
-- **Commit range reviewed:** `8f29827dec106dbdec22151da00fd9a2d0eee69e...f64b602` (57 files) — the 10-fix commit from the entry above plus the full-bottle pre-order feature (`595205b`), the width/pickup/Instagram commit (`f64b602`); the later badge/icon UI commits (`3b954b3`, `9686395`) postdate this diff snapshot and are intentionally left for the *next* review.
+- **Commit range reviewed:** `a853cc5873346bbc7039d2d2107331de067dd559...f4985f4` (57 files) — the 10-fix commit from the entry above plus the full-bottle pre-order feature (`6d813e0`), the width/pickup/Instagram commit (`f4985f4`); the later badge/icon UI commits (`5dfa3f5`, `113e937`) postdate this diff snapshot and are intentionally left for the *next* review.
 - **Effort:** high — 4 finder angles dispatched (full-bottle correctness, 10-fix correctness re-check, removed-behavior auditor, cross-file tracer).
 - **Scope / areas covered:** `resolveBottleAvailability` and its call sites in `src/lib/cart.ts`/`src/lib/catalog.ts`/`src/app/(store)/shop/[skuId]/page.tsx`/`src/actions/admin-catalog-actions.ts`; every code path that creates a FULL_BOTTLE SKU (admin catalog actions, Fragrantica import, both bulk-import scripts, dev seed script); the checkout price/discount re-verification block and `transitionOrderStatus`/`releaseStockForOrder` locking added in the prior fix commit; the promo-code PHT date-parsing rewrite.
 - **Findings:** 8 reported, most severe first:
@@ -249,13 +249,13 @@ Entry template:
   8. `scripts/migrate.ts` (availableForPreOrder backfill) — only covers `fulfillment='PRE_ORDER'` rows, missing any full bottle stuck ON_HAND with stock=0; verified against live production data that 0 rows are currently affected, so latent not active — status: plausible, not fixed this pass
 
   All 4 FULL_BOTTLE-SKU-creation gaps (#1-4) were fixed in the same commit as this review. #5-8 are real but narrower/lower-severity and were left for a follow-up — flagged to the user.
-- **Checkpoint advanced to:** `f64b602` (the last commit actually captured in this diff snapshot — the badge/icon UI commits `3b954b3`/`9686395` and the bug-fix commit from this session are newer than the snapshot and remain in scope for the next review).
+- **Checkpoint advanced to:** `f4985f4` (the last commit actually captured in this diff snapshot — the badge/icon UI commits `5dfa3f5`/`113e937` and the bug-fix commit from this session are newer than the snapshot and remain in scope for the next review).
 
 ---
 
 ## 2026-09-18 — Diff-since-checkpoint review: FULL_BOTTLE fix, badge/icon UI, 5-column grid + price-wrap fix
 
-- **Commit range reviewed:** `f64b602...HEAD` (4 commits, 18 files) — the `availableForPreOrder` bug-fix commit, the badge/icon legibility commit (`3b954b3`), the Facebook/Messenger/Instagram brand-icon commit (`9686395`), and the shop-grid-to-5-columns + price-wrap-fix commit (`48d1faa`).
+- **Commit range reviewed:** `f4985f4...HEAD` (4 commits, 18 files) — the `availableForPreOrder` bug-fix commit, the badge/icon legibility commit (`5dfa3f5`), the Facebook/Messenger/Instagram brand-icon commit (`113e937`), and the shop-grid-to-5-columns + price-wrap-fix commit (`7965337`).
 - **Effort:** high — 8 finder angles dispatched (line-by-line, removed-behavior auditor, cross-file tracer, reuse, simplification, efficiency, altitude, CLAUDE.md conventions), 1-vote verify pass, plus direct browser/JS measurement to verify the top finding empirically rather than by inspection alone.
 - **Scope / areas covered:** `CatalogPrice`'s new responsive text sizing (`src/components/store/price.tsx`) and the grid breakpoints driving it (`src/components/store/catalog-grid.tsx`, `loading.tsx`); the badge/border legibility changes across `product-card.tsx`, `app/page.tsx`'s flagship panel, and `composition-canvas.tsx`'s `CornerLabel`; the Lucide-to-`react-icons` brand-icon swap in `contact/page.tsx` and `store-footer.tsx`; the `availableForPreOrder` duplication across the 4 SKU-creation call sites fixed in the prior commit.
 - **Findings:** 8 reported, most severe first:
@@ -275,7 +275,7 @@ Entry template:
 
 ## 2026-09-24 — Diff-since-checkpoint review: cancellation-request flow, admin order tabs, pickup-address reveal, promo-code edit dialog, Velixir catalog, promo-stacking fix, rebrand
 
-- **Commit range reviewed:** `cf769b6...748a30e` (10 commits, 81 files, +3033/-915) — the full working session since the prior checkpoint: admin order-status-badge/reject-dialog/email-totals fixes, customer order cancellation split into instant vs. admin-approved requests, admin order tabs + reposition totals + spelled-out dates + wishlist-heart fix, real pickup-address reveal once a receipt is submitted, promo-code edit dialog, the Velixir full-bottle catalog addition (19 fragrances) and its repricing to a true 10% discount, promo-code-vs-item-discount stacking fix + shop pagination-reset fix, a low-contrast discount-badge fix, and a site-wide "Le Sillage" → "Le Sillage Manila" rebrand.
+- **Commit range reviewed:** `5862d81...0efbcf4` (10 commits, 81 files, +3033/-915) — the full working session since the prior checkpoint: admin order-status-badge/reject-dialog/email-totals fixes, customer order cancellation split into instant vs. admin-approved requests, admin order tabs + reposition totals + spelled-out dates + wishlist-heart fix, real pickup-address reveal once a receipt is submitted, promo-code edit dialog, the Velixir full-bottle catalog addition (19 fragrances) and its repricing to a true 10% discount, promo-code-vs-item-discount stacking fix + shop pagination-reset fix, a low-contrast discount-badge fix, and a site-wide "Le Sillage" → "Le Sillage Manila" rebrand.
 - **Effort:** max — 10 parallel finder angles (line-by-line, removed-behavior auditor, cross-file tracer, language-pitfall, wrapper/proxy correctness, reuse, simplification, efficiency, altitude, CLAUDE.md conventions), ~27 raw candidates deduped to 16, each independently verified by 1 of 3 verifier agents (15 CONFIRMED, 1 REFUTED), then a fresh gap-sweep pass (found nothing new, returned empty rather than padding).
 - **Scope / areas covered:** the cancellation request/approve/deny flow end to end (`src/domain/order-state.ts`, `src/lib/orders.ts`, `src/actions/order-actions.ts`/`admin-actions.ts`, `src/components/admin/order-row-actions.tsx`, `src/components/store/cancel-order-button.tsx`); pickup-address reveal (`src/domain/pickup.ts`) and its email plumbing (`src/lib/email-templates.ts`, `email-html.ts`); the promo-code-stacking fix and its shared `orderDiscountEligibleSubtotalCentavos` base (`src/domain/checkout-totals.ts`, `promo-code.ts`); the new promo-code edit dialog (`promo-code-edit-dialog.tsx`, `promo-code-form.tsx`); admin order tabs (`src/app/admin/orders/page.tsx`); every `loading.tsx` paired with a changed `page.tsx`; the new shared `formatDate`/`formatDateTime` (`src/lib/utils.ts`); the Velixir/decant catalog scripts and `scripts/migrate.ts`/`seed.ts`; the site-wide rebrand (`src/lib/social-links.ts`, `src/components/store/store-header.tsx`/`store-footer.tsx`, `src/app/layout.tsx`); reuse/simplification/efficiency/altitude/conventions across the whole diff.
 - **Findings:** 15 reported (all CONFIRMED), most severe first — full detail in the review tool's findings, summarized here:
@@ -304,4 +304,4 @@ Entry template:
   - Brand-icon viewBox mismatch (#6, 2026-09-18) — not touched by this diff, not re-verified this pass, remains outstanding.
   - Badge sizing not scaling past 576px (#7, 2026-09-18) — not touched by this diff, not re-verified this pass, remains outstanding.
   - Contact/footer social-link duplication (#8, 2026-09-18) — **fixed this session**: `src/lib/social-links.ts` is now the single shared source for `store-footer.tsx` and `contact/page.tsx`, and `contact/loading.tsx` (the last holdout, previously hardcoding its own copy) was migrated to import from it too while fixing the Facebook/Instagram rebrand.
-- **Checkpoint advanced to:** `748a30e14c39b6b642bcfd6f93fd86027741b9c6` (HEAD at review time).
+- **Checkpoint advanced to:** `0efbcf4689fab91138bffdd4c45379ce1261f7dc` (HEAD at review time).

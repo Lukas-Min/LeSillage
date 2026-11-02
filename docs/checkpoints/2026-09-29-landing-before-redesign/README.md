@@ -2,7 +2,7 @@
 
 The homepage (`src/app/page.tsx`) as it stood before the landing-page redesign.
 
-- **Git tag:** `landing-before-redesign` (commit `3b56be6`). Check out the tag to run this exact version: `git checkout landing-before-redesign`.
+- **Git tag:** `landing-before-redesign` (commit `6643ef3`). Check out the tag to run this exact version: `git checkout landing-before-redesign`.
 - **Screenshots (dark mode):** [`mobile-375-dark.jpg`](mobile-375-dark.jpg) is the full page at 375px wide. [`desktop-1280-dark.jpg`](desktop-1280-dark.jpg) is a lower-resolution capture at 1280px wide (the page fills the top-left of the image).
 
 ## What the page had
