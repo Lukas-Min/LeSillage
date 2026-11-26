@@ -46,11 +46,13 @@ export const getUserAuthState = cache(async (userId: string) => {
   return row ?? null;
 });
 
+// Only ever promotes. Local dev shares the production database, so a dev
+// ADMIN_EMAIL that differs from production's used to demote the real admin
+// to CUSTOMER on a localhost sign-in, locking them out of /admin everywhere.
 async function promoteAdmin(email: string | null | undefined, userId: string) {
-  if (!email) return;
-  const role: UserRole = email.toLowerCase() === ADMIN_EMAIL ? "ADMIN" : "CUSTOMER";
-  await db().update(users).set({ role }).where(eq(users.id, userId));
-  return role;
+  if (!email || email.toLowerCase() !== ADMIN_EMAIL) return;
+  await db().update(users).set({ role: "ADMIN" }).where(eq(users.id, userId));
+  return "ADMIN" as const;
 }
 
 // Single authorize() failure reason, surfaced as `error.code` in
