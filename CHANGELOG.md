@@ -3,6 +3,8 @@
 All notable changes to Le Sillage are documented here. Newest entries on top.
 
 ## [Unreleased]
+### Added
+- Every password field (sign-in, sign-up, reset password, change password, archive account) has an eye button to show or hide what was typed, built into the shared `Input` for `type="password"` (`src/components/ui/input.tsx`).
 ### Changed
 - Commit hashes in the code-review checkpoint, review log, changelog and landing checkpoint doc point at the rewritten history (commit messages no longer carry co-author trailers), and the `landing-before-redesign` tag moved to the same commit under its new hash (`code-review/CHECKPOINT.md`, `code-review/LOG.md`, `docs/checkpoints/2026-09-29-landing-before-redesign/README.md`)
 ### Fixed

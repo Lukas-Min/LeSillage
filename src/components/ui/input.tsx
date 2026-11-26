@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -52,10 +53,37 @@ function FileInput({ className, disabled, onChange, ...props }: React.ComponentP
 // native appearance lets them shrink; the picker still opens on tap.
 const DATE_TYPES = new Set(["date", "datetime-local", "month", "time", "week"]);
 
+function PasswordInput({ className, disabled, ...props }: React.ComponentProps<"input">) {
+  const [visible, setVisible] = React.useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  return (
+    <div className="relative w-full">
+      <BaseInput {...props} type={visible ? "text" : "password"} disabled={disabled} className={cn("pr-11", className)} />
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+      >
+        <Icon className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   if (type === "file") {
     return <FileInput className={className} {...props} />;
   }
+  if (type === "password") {
+    return <PasswordInput className={className} {...props} />;
+  }
+  return <BaseInput type={type} className={className} {...props} />;
+}
+
+function BaseInput({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input
       type={type}
