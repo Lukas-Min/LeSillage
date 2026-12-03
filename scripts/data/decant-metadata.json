@@ -1530,5 +1530,67 @@
     "ratingCount": null,
     "imageUrl": "https://fimgs.net/mdimg/perfume-thumbs/375x500.140287.jpg",
     "fragranticaUrl": "https://www.fragrantica.com/perfume/Rayhaan/Ayka-140287.html"
+  },
+  {
+    "brand": "Rasasi",
+    "name": "Hawas Chrome",
+    "releaseYear": 2026,
+    "perfumers": [],
+    "notes": {
+      "top": [
+        "Peach",
+        "Yellow Fruits",
+        "Sweet Orange"
+      ],
+      "middle": [
+        "Fruits",
+        "Passion Fruit",
+        "Mango",
+        "Water"
+      ],
+      "base": [
+        "Musk",
+        "Amber",
+        "Vanilla"
+      ]
+    },
+    "accords": [
+      {
+        "name": "fruity",
+        "strength": 100
+      },
+      {
+        "name": "sweet",
+        "strength": 72
+      },
+      {
+        "name": "tropical",
+        "strength": 53
+      },
+      {
+        "name": "musky",
+        "strength": 34
+      },
+      {
+        "name": "powdery",
+        "strength": 30
+      },
+      {
+        "name": "amber",
+        "strength": 29
+      },
+      {
+        "name": "fresh",
+        "strength": 24
+      },
+      {
+        "name": "aquatic",
+        "strength": 23
+      }
+    ],
+    "ratingValue": 4.43,
+    "ratingCount": 350,
+    "imageUrl": "https://fimgs.net/mdimg/perfume-thumbs/375x500.136922.jpg",
+    "fragranticaUrl": "https://www.fragrantica.com/perfume/Rasasi/Hawas-Chrome-136922.html"
   }
 ]
