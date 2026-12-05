@@ -168,10 +168,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // request ends the login. Returning null is what clears that cookie.
       if (token.rememberMe === false && !user && !(await hasBrowserSessionMarker())) return null;
       if (!token.sub) return token;
+      // null, not {}: an empty token still yields a session with a truthy (empty)
+      // user, so the layouts treated a revoked login as signed in with no id or role.
       const state = await getUserAuthState(token.sub);
-      if (!state || state.deletedAt) return {};
+      if (!state || state.deletedAt) return null;
       if (typeof token.sessionVersion === "number" && state.sessionVersion !== token.sessionVersion) {
-        return {};
+        return null;
       }
       token.role = state.role;
       token.sessionVersion = state.sessionVersion;

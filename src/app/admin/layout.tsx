@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <SectionBreadcrumbs isAdmin />
         {children}
       </main>
-      <AccountBottomNav />
+      <AccountBottomNav isAdmin />
     </div>
   );
 }

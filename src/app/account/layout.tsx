@@ -14,7 +14,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
         <SectionBreadcrumbs />
         {children}
       </main>
-      <AccountBottomNav />
+      <AccountBottomNav isAdmin={isAdmin} />
     </div>
   );
 }

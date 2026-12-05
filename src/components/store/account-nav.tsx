@@ -127,34 +127,30 @@ function NavList({
  *  whenever this renders inside a Sheet (both mobile usages) and false for
  *  the static desktop sidebar, which isn't inside one. */
 export function SidebarContent({ isAdmin, closeOnNavigate = false }: { isAdmin: boolean; closeOnNavigate?: boolean }) {
-  const pathname = usePathname();
-  const items = isAdmin
+  const pathname = usePathname() ?? "";
+  // An admin gets the admin menu everywhere except their own /account pages,
+  // which need the account menu (and a way back to the admin).
+  const showAdmin = isAdmin && !pathname.startsWith("/account");
+  const items = showAdmin
     ? [adminHomeItem, ...adminNavItems]
     : accountNavItems.filter((item) => item.href !== "/account/archive");
   const accountLinkClassName = "h-11 w-full justify-center gap-3 rounded-md px-3";
+  const switchLink = showAdmin
+    ? { href: "/account", label: "My account", Icon: User }
+    : { href: "/admin", label: "Admin dashboard", Icon: LayoutDashboard };
+  const switchButton = (
+    <Button asChild variant="outline" className={accountLinkClassName}>
+      <Link href={switchLink.href}>
+        <switchLink.Icon className="h-4 w-4" />
+        {switchLink.label}
+      </Link>
+    </Button>
+  );
   return (
     <>
-      <NavList items={items} pathname={pathname ?? ""} closeOnNavigate={closeOnNavigate} />
+      <NavList items={items} pathname={pathname} closeOnNavigate={closeOnNavigate} />
       <div className="mt-4 space-y-1.5 border-t border-border/60 pt-4">
-        {isAdmin ? (
-          closeOnNavigate ? (
-            <SheetClose asChild>
-              <Button asChild variant="outline" className={accountLinkClassName}>
-                <Link href="/account">
-                  <User className="h-4 w-4" />
-                  My account
-                </Link>
-              </Button>
-            </SheetClose>
-          ) : (
-            <Button asChild variant="outline" className={accountLinkClassName}>
-              <Link href="/account">
-                <User className="h-4 w-4" />
-                My account
-              </Link>
-            </Button>
-          )
-        ) : null}
+        {isAdmin ? (closeOnNavigate ? <SheetClose asChild>{switchButton}</SheetClose> : switchButton) : null}
         <SignOutButton variant="outline" className={accountLinkClassName} />
       </div>
     </>
@@ -173,7 +169,7 @@ export function AccountSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
  *  everything else desktop's sidebar shows (remaining nav items, sign out,
  *  and for admin the "My account" link) lives behind this "More" sheet —
  *  same content as the desktop sidebar, just reachable a different way. */
-function AccountMoreMenu({ isAdmin }: { isAdmin: boolean }) {
+function AccountMoreMenu({ isAdmin, inAdmin }: { isAdmin: boolean; inAdmin: boolean }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -187,7 +183,7 @@ function AccountMoreMenu({ isAdmin }: { isAdmin: boolean }) {
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto pb-6">
         <SheetHeader>
-          <SheetTitle className="font-serif-display text-xl">{isAdmin ? "Admin menu" : "Your account"}</SheetTitle>
+          <SheetTitle className="font-serif-display text-xl">{inAdmin ? "Admin menu" : "Your account"}</SheetTitle>
         </SheetHeader>
         <div className="px-4">
           <SidebarContent isAdmin={isAdmin} closeOnNavigate />
@@ -242,7 +238,7 @@ export function SectionBreadcrumbs({ isAdmin = false }: { isAdmin?: boolean }) {
 const customerPrimaryItems = [accountNavItems[0], accountNavItems[2], accountNavItems[5]]; // Home, Orders, Wishlist
 const adminPrimaryItems = [adminHomeItem, adminNavItems[0], adminNavItems[1]]; // Dashboard, Orders, Products
 
-export function AccountBottomNav() {
+export function AccountBottomNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const inAdmin = pathname?.startsWith("/admin") ?? false;
   const items = inAdmin ? adminPrimaryItems : customerPrimaryItems;
@@ -268,7 +264,7 @@ export function AccountBottomNav() {
           );
         })}
         <li className="flex-1">
-          <AccountMoreMenu isAdmin={inAdmin} />
+          <AccountMoreMenu isAdmin={isAdmin} inAdmin={inAdmin} />
         </li>
       </ul>
     </nav>

@@ -9,6 +9,8 @@ All notable changes to Le Sillage are documented here. Newest entries on top.
 ### Changed
 - Commit hashes in the code-review checkpoint, review log, changelog and landing checkpoint doc point at the rewritten history (commit messages no longer carry co-author trailers), and the `landing-before-redesign` tag moved to the same commit under its new hash (`code-review/CHECKPOINT.md`, `code-review/LOG.md`, `docs/checkpoints/2026-09-29-landing-before-redesign/README.md`)
 ### Fixed
+- Admin navigation between the admin and account areas: on `/account` an admin now gets the account menu (Profile, Orders, Addresses, Wishlist…) plus an Admin dashboard button, instead of the admin menu with no way to reach their own account pages; on phones the bottom bar's More sheet keeps that Admin dashboard button, so an admin who opens My account is no longer stranded (`account-nav.tsx`, both layouts).
+- A login revoked elsewhere (password change, sign out everywhere, deleted account) now signs the browser out cleanly instead of leaving an empty session that bounced `/admin` to a broken `/account` (`src/auth.ts` returns `null`, not `{}`, from the `jwt` callback).
 - Signing in no longer demotes anyone: the admin role is only ever granted to `ADMIN_EMAIL`, never taken away on sign-in. Local dev shares the production database, so a localhost sign-in with a different dev `ADMIN_EMAIL` had set the store admin to CUSTOMER and sent every `/admin` page (order details included) to `/account` (`src/auth.ts`).
 - Product page shows a gold star and one-decimal rating on the concentration line when a product has one, and Bright Crystal, Terre d'Hermès, Le Male Elixir and Eclat d'Arpège now have their Fragrantica ratings (`src/app/(store)/shop/[skuId]/page.tsx`)
 ### Changed
