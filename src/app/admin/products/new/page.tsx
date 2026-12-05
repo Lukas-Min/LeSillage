@@ -1,3 +1,4 @@
+import { ActionErrorBanner } from "@/components/ui/action-error-banner";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { upsertProduct } from "@/actions/admin-catalog-actions";
@@ -16,7 +17,12 @@ import { PRODUCT_TYPES_FOR_FORM } from "@/domain/product-copy";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewProductPage() {
+export default async function NewProductPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; msg?: string }>;
+}) {
+  const { error, msg } = await searchParams;
   const allProducts = await db()
     .select({ id: products.id, brand: products.brand, name: products.name })
     .from(products)
@@ -46,6 +52,7 @@ export default async function NewProductPage() {
           </Button>
         }
       />
+      <ActionErrorBanner error={error} msg={msg} />
       {/* One form, two columns from xl like the product page: Details in the
           main column, Pricing in the side column, Create at the bottom right. */}
       <form action={create} className="space-y-4">

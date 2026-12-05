@@ -1,3 +1,4 @@
+import { ActionErrorBanner } from "@/components/ui/action-error-banner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -35,10 +36,13 @@ function Field({
 
 export default async function NewSkuPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ productId: string }>;
+  searchParams: Promise<{ error?: string; msg?: string }>;
 }) {
   const { productId } = await params;
+  const { error, msg } = await searchParams;
   const product = (await db().select().from(products).where(eq(products.id, productId)))[0];
   if (!product) notFound();
 
@@ -54,6 +58,7 @@ export default async function NewSkuPage({
           </Button>
         }
       />
+      <ActionErrorBanner error={error} msg={msg} />
       <Card>
         <CardHeader>
           <CardTitle className="text-base">New SKU</CardTitle>

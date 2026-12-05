@@ -1,3 +1,4 @@
+import { ActionErrorBanner } from "@/components/ui/action-error-banner";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -76,10 +77,10 @@ export default async function AdminProductDetailPage({
   searchParams,
 }: {
   params: Promise<{ productId: string }>;
-  searchParams: Promise<{ welcome?: string; type?: string; q?: string }>;
+  searchParams: Promise<{ welcome?: string; type?: string; q?: string; error?: string; msg?: string }>;
 }) {
   const { productId } = await params;
-  const { welcome, type: typeParam, q: qParam } = await searchParams;
+  const { welcome, type: typeParam, q: qParam, error, msg } = await searchParams;
   // The Products list tab and search this was opened from, for Previous/Next.
   const listTab = parseProductListTab(typeParam);
   const listQuery = (qParam ?? "").trim();
@@ -163,6 +164,7 @@ export default async function AdminProductDetailPage({
           </>
         }
       />
+      <ActionErrorBanner error={error} msg={msg} />
       {soldOut ? (
         <p role="status" className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
           Sold out: this partial has no stock left, so it&apos;s hidden from the shop and listed under Archived. It
@@ -207,11 +209,6 @@ export default async function AdminProductDetailPage({
                 <input type="hidden" name="productId" value={product.id} />
                 {/* Type is fixed at creation — existing SKUs assume this field set. */}
                 <input type="hidden" name="type" value={product.type} />
-                {/* Remaining ml has exactly one editable control on this page —
-                    the Decant pool card's Adjust form (it also logs a reason).
-                    Saving the product must not silently reset it, so it rides
-                    along hidden. */}
-                {isDecant ? <input type="hidden" name="remainingMl" value={product.remainingMl ?? 0} /> : null}
 
                 <FormSection title="Details">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -501,7 +498,7 @@ export default async function AdminProductDetailPage({
                   <input type="hidden" name="productId" value={product.id} />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
                     <Field label="New remaining ml" htmlFor="adjust-ml">
-                      <Input id="adjust-ml" name="remainingMl" type="number" defaultValue={product.remainingMl ?? 0} />
+                      <Input id="adjust-ml" name="remainingMl" type="number" min={0} step={1} required defaultValue={product.remainingMl ?? 0} />
                     </Field>
                     <Field label="Reason" htmlFor="adjust-note">
                       <Input id="adjust-note" name="note" placeholder="e.g. damaged bottle, recount" />

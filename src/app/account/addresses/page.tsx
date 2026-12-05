@@ -1,3 +1,4 @@
+import { ActionErrorBanner } from "@/components/ui/action-error-banner";
 import { desc, eq } from "drizzle-orm";
 import { MapPin } from "lucide-react";
 import { requireActiveCustomer } from "@/auth";
@@ -24,7 +25,12 @@ const ADDRESS_FIELD_NAMES = {
   street: "street",
 } as const;
 
-export default async function AddressesPage() {
+export default async function AddressesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; msg?: string }>;
+}) {
+  const { error, msg } = await searchParams;
   const user = await requireActiveCustomer();
   const [rows, provinces] = await Promise.all([
     db().select().from(addresses).where(eq(addresses.userId, user.id)).orderBy(desc(addresses.createdAt)),
@@ -37,6 +43,7 @@ export default async function AddressesPage() {
         title="Where we ship to"
         subtitle="Save up to 5 addresses. Mark your default so checkout is one tap."
       />
+      <ActionErrorBanner error={error} msg={msg} />
 
       <PageColumns
         main={

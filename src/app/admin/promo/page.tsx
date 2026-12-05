@@ -1,3 +1,4 @@
+import { ActionErrorBanner } from "@/components/ui/action-error-banner";
 import { Suspense } from "react";
 import Link from "next/link";
 import { desc, eq, inArray } from "drizzle-orm";
@@ -61,9 +62,9 @@ function siteWideStatusText(config: SiteWideDiscountConfig): string {
 export default async function PromoAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; error?: string; msg?: string }>;
 }) {
-  const { tab: tabParam } = await searchParams;
+  const { tab: tabParam, error, msg } = await searchParams;
   const activeTab = tabParam === "codes" ? "codes" : "settings";
 
   return (
@@ -86,6 +87,7 @@ export default async function PromoAdminPage({
         }))}
         active={activeTab}
       />
+      <ActionErrorBanner error={error} msg={msg} />
 
       {/* Each tab fetches inside its own boundary, keyed to the tab: switching
           tabs is a query-string navigation on the same route, which loading.tsx

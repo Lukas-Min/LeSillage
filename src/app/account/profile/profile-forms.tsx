@@ -42,7 +42,11 @@ export function ProfileForm({ initialName, initialEmail, initialPhone }: Profile
       const fd = new FormData();
       fd.set("name", name.trim());
       fd.set("phone", normalizePhoneInput(phone));
-      await updateProfile(fd);
+      const result = await updateProfile(fd);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
       setSavedAt(new Date());
       router.refresh();
     } catch (err) {

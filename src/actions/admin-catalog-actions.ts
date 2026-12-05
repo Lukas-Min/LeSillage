@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { invalidateCatalog } from "@/lib/catalog";
-import { count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { requireAdmin } from "@/auth";
 import { db } from "@/db/client";
@@ -31,6 +31,7 @@ import { isManuallyArchivedProduct } from "@/domain/product-archive";
 import { formGender, notesText } from "@/domain/product-copy";
 import { rateLimit, getRequestKey } from "@/lib/rate-limit";
 import { auditLogSubject } from "@/lib/audit";
+import { redirectWithMessage } from "@/lib/action-error";
 import { validateImage } from "@/lib/blob";
 import { movePhotos, photosToMove, selfHostPhotoFromLink, storeProductPhoto } from "@/lib/product-photos";
 import { clampRemainingMl } from "@/domain/decant";
@@ -138,6 +139,14 @@ const productSchema = z.object({
 });
 
 export async function upsertProduct(formData: FormData) {
+  try {
+    return await saveProductForm(formData);
+  } catch (error) {
+    redirectWithMessage(formData.get("productId") ? `/admin/products/${formData.get("productId")}` : "/admin/products/new", error);
+  }
+}
+
+async function saveProductForm(formData: FormData) {
   const admin = await requireAdmin();
   await limitAdmin(admin.id, "product-upsert");
   const parsed = productSchema.parse({
@@ -178,11 +187,14 @@ export async function upsertProduct(formData: FormData) {
   if (parsed.productId) {
     // A field this form doesn't post is left as it is, not cleared: the
     // product page had no Notes box, so every save used to wipe a product's notes.
+    // remainingMl too: orders move the pool between page load and Save, and
+    // only the Adjust pool form (adjustDecantMl) may set it by hand.
     const { notes, description, ...always } = values;
     await db()
       .update(products)
       .set({
         ...always,
+        remainingMl: undefined, // Drizzle leaves an undefined column out of the update.
         ...(formData.has("notes") ? { notes } : {}),
         ...(formData.has("description") ? { description } : {}),
       })
@@ -312,6 +324,14 @@ const skuSchema = z.object({
 });
 
 export async function upsertSku(formData: FormData) {
+  try {
+    await saveSkuForm(formData);
+  } catch (error) {
+    redirectWithMessage(formData.get("skuId") ? `/admin/products/${formData.get("productId")}` : `/admin/products/${formData.get("productId")}/skus/new`, error);
+  }
+}
+
+async function saveSkuForm(formData: FormData) {
   const admin = await requireAdmin();
   await limitAdmin(admin.id, "sku-upsert");
   const parsed = skuSchema.parse({
@@ -436,16 +456,31 @@ export async function upsertSku(formData: FormData) {
 }
 
 export async function adjustDecantMl(formData: FormData) {
+  try {
+    await saveDecantMl(formData);
+  } catch (error) {
+    redirectWithMessage(`/admin/products/${formData.get("productId")}`, error);
+  }
+}
+
+async function saveDecantMl(formData: FormData) {
   const admin = await requireAdmin();
   const productId = String(formData.get("productId") ?? "");
-  const remainingMl = clampRemainingMl(Number(formData.get("remainingMl")));
+  const rawMl = String(formData.get("remainingMl") ?? "").trim();
+  // An empty box is Number("") = 0, which would empty the pool.
+  if (!/^\d+$/.test(rawMl)) throw new Error("Enter the remaining ml as a whole number");
+  const remainingMl = clampRemainingMl(Number(rawMl));
   const note = String(formData.get("note") ?? "");
+  const previous = (
+    await db().select({ remainingMl: products.remainingMl }).from(products).where(eq(products.id, productId))
+  )[0];
+  if (!previous) throw new Error("Product not found");
   await db().update(products).set({ remainingMl, updatedAt: new Date() }).where(eq(products.id, productId));
   const sku = (await db().select({ id: skus.id }).from(skus).where(eq(skus.productId, productId)))[0];
   if (sku) {
     await db().insert(stockMovements).values({
       skuId: sku.id,
-      delta: remainingMl,
+      delta: remainingMl - (previous.remainingMl ?? 0),
       reason: "ML_ADJUST",
       note: note || "Admin ml pool adjustment",
     });
@@ -590,6 +625,14 @@ export async function archiveOrDeleteSku(formData: FormData) {
 }
 
 export async function upsertDiscount(formData: FormData) {
+  try {
+    await saveDiscount(formData);
+  } catch (error) {
+    redirectWithMessage(`/admin/products/${formData.get("productId")}`, error);
+  }
+}
+
+async function saveDiscount(formData: FormData) {
   const admin = await requireAdmin();
   const productId = String(formData.get("productId") ?? "");
   const type = z.enum(["PERCENTAGE", "FIXED"]).parse(formData.get("type"));
@@ -639,7 +682,9 @@ export async function removeProductImage(formData: FormData) {
   const admin = await requireAdmin();
   const imageId = String(formData.get("imageId") ?? "");
   const productId = String(formData.get("productId") ?? "");
-  await db().delete(productImages).where(eq(productImages.id, imageId));
+  await db()
+    .delete(productImages)
+    .where(and(eq(productImages.id, imageId), eq(productImages.productId, productId)));
   await auditLogSubject({
     actor: admin.id,
     action: "IMAGE_UPDATE",
@@ -659,6 +704,14 @@ export async function removeProductImage(formData: FormData) {
  *  that's already hosted somewhere instead of downloading and re-uploading
  *  it as a file. */
 export async function addProductImage(formData: FormData) {
+  try {
+    await saveProductImage(formData);
+  } catch (error) {
+    redirectWithMessage(`/admin/products/${formData.get("productId")}`, error);
+  }
+}
+
+async function saveProductImage(formData: FormData) {
   const admin = await requireAdmin();
   const productId = String(formData.get("productId") ?? "");
   const file = formData.get("file");

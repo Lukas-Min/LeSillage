@@ -12,6 +12,7 @@ import { requireAdmin } from "@/auth";
 import { assignTesterToOrder, resolveCancellationRequest as resolveCancellationRequestLib, transitionOrderStatus } from "@/lib/orders";
 import { rateLimit, getRequestKey } from "@/lib/rate-limit";
 import { auditLogSubject } from "@/lib/audit";
+import { redirectWithMessage } from "@/lib/action-error";
 import { formatPHP, toCentavos } from "@/domain/money";
 import { parsePhDateBoundary, toDisplayDate } from "@/domain/ph-date";
 import { siteWideDiscountFromSettings, siteWideDiscountStatus, type SiteWideDiscountConfig } from "@/domain/promo";
@@ -99,6 +100,14 @@ export async function adminOAuthSignIn(provider: "google" | "facebook", returnTo
 }
 
 export async function updatePromoSettings(formData: FormData) {
+  try {
+    await savePromoSettings(formData);
+  } catch (error) {
+    redirectWithMessage("/admin/promo", error);
+  }
+}
+
+async function savePromoSettings(formData: FormData) {
   const admin = await requireAdmin();
   const decision = await rateLimit({
     bucket: "PASSWORD",

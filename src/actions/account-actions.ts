@@ -19,6 +19,7 @@ import {
 } from "@/db/schema";
 import { rateLimit, getRequestKey } from "@/lib/rate-limit";
 import { auditLogSubject } from "@/lib/audit";
+import { actionErrorMessage, redirectWithMessage } from "@/lib/action-error";
 import { eraseUserAccount } from "@/lib/account";
 import { phMobileRequiredSchema } from "@/domain/phone";
 import { isTerminal } from "@/domain/order-state";
@@ -54,7 +55,16 @@ const addressSchema = z.object({
   isDefault: z.boolean().optional(),
 });
 
-export async function updateProfile(formData: FormData) {
+export async function updateProfile(formData: FormData): Promise<{ error?: string }> {
+  try {
+    await saveProfile(formData);
+    return {};
+  } catch (error) {
+    return { error: actionErrorMessage(error) };
+  }
+}
+
+async function saveProfile(formData: FormData) {
   const user = await requireActiveCustomer();
   await limitAccount(user.id, "profile");
   const name = z.string().min(2).max(120).parse(String(formData.get("name") ?? ""));
@@ -162,6 +172,14 @@ export async function removeFromWishlist(wishlistId: string) {
 }
 
 export async function createAddress(formData: FormData) {
+  try {
+    await insertAddress(formData);
+  } catch (error) {
+    redirectWithMessage("/account/addresses", error);
+  }
+}
+
+async function insertAddress(formData: FormData) {
   const user = await requireActiveCustomer();
   await limitAccount(user.id, "address-create");
   const parsed = addressSchema.parse({
@@ -212,6 +230,14 @@ export async function createAddress(formData: FormData) {
 }
 
 export async function updateAddress(formData: FormData) {
+  try {
+    await saveAddress(formData);
+  } catch (error) {
+    redirectWithMessage("/account/addresses", error);
+  }
+}
+
+async function saveAddress(formData: FormData) {
   const user = await requireActiveCustomer();
   const addressId = String(formData.get("addressId") ?? "");
   const parsed = addressSchema.parse({
@@ -303,17 +329,6 @@ export async function requestReauthCode() {
       error: sent.ok ? null : sent.error ?? "unknown",
     });
   }
-}
-
-function actionErrorMessage(error: unknown): string {
-  if (error instanceof z.ZodError) return "Check the details and try again.";
-  if (error instanceof Error) return error.message;
-  return "Something went wrong. Please try again.";
-}
-
-function redirectWithMessage(path: string, error: unknown): never {
-  const join = path.includes("?") ? "&" : "?";
-  redirect(`${path}${join}error=message&msg=${encodeURIComponent(actionErrorMessage(error))}`);
 }
 
 async function latestCodeMetadata(identifier: string, purpose: EmailVerificationPurpose) {
